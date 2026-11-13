@@ -19,4 +19,4 @@ class TenantAPIKey(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Key: {self.name} ({self.tenant.company_name})"
+        return f"Key: {self.name} ({self.tenant.nombre})"

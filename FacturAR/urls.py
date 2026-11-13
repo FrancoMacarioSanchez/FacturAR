@@ -13,6 +13,26 @@ urlpatterns = [
         name="login",
     ),
 
+    # El dueño de una empresa nueva (creada desde CoreX) define su contraseña
+    path(
+        "cuenta/definir/<uidb64>/<token>/",
+        auth_views.PasswordResetConfirmView.as_view(
+            template_name="registration/definir_password.html",
+            success_url="/cuenta/definir/listo/",
+        ),
+        name="definir_password",
+    ),
+    path(
+        "cuenta/definir/listo/",
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name="registration/definir_password_listo.html",
+        ),
+        name="definir_password_listo",
+    ),
+
+    # API CoreX (solo responde en el dominio del schema public)
+    path("corex/v1/", include("corex_agent.urls")),
+
     path(
         "logout/",
         auth_views.LogoutView.as_view(),

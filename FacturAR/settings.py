@@ -62,6 +62,9 @@ SHARED_APPS = [
     # API global
     'api',
     'subscriptions',
+
+    # Conexión con el Hub de CoreX (vive en public)
+    'corex_agent',
 ]
 
 
@@ -111,6 +114,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # Bloquea las empresas que CoreX suspendió (después de TenantMainMiddleware)
+    'corex_agent.middleware.TenantSuspendidoMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -296,3 +301,49 @@ else:
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
+
+
+# =========================================================
+# COREX HUB (portal de clientes y panel de desarrolladores)
+# =========================================================
+# Ver corex_agent/ y tenant/corex.py. La API queda en
+#   https://<dominio del schema public>/corex/v1/
+
+# Cookies con nombre propio (en 127.0.0.1 las cookies no se separan por puerto)
+SESSION_COOKIE_NAME = env('SESSION_COOKIE_NAME', default='facturar_sessionid')
+CSRF_COOKIE_NAME = env('CSRF_COOKIE_NAME', default='facturar_csrftoken')
+
+COREX_SERVICIO = 'facturar'
+COREX_VERSION = env('FACTURAR_VERSION', default='')
+# Mismo valor que "API token" del servicio FacturAR en el Hub
+COREX_AGENT_TOKEN = env('COREX_AGENT_TOKEN', default='')
+
+COREX_TENANT_FACTORY = 'tenant.corex.crear_tenant'
+COREX_ADMIN_FACTORY = 'tenant.corex.crear_admin'
+COREX_ON_PLAN = 'tenant.corex.aplicar_plan'
+COREX_ON_ESTADO = 'tenant.corex.cambiar_estado'
+COREX_ESTADO_RESOLVER = 'tenant.corex.estado'
+COREX_METRICS_COLLECTOR = 'tenant.corex.recolectar'
+
+# Para armar el link de "definí tu contraseña" del dueño de cada empresa
+COREX_TENANT_URL_SCHEME = env('COREX_TENANT_URL_SCHEME', default='https')
+COREX_TENANT_URL_PORT = env('COREX_TENANT_URL_PORT', default='')
+
+# Opcional: empujar métricas al Hub (python manage.py corex_push_metricas)
+COREX_HUB_URL = env('COREX_HUB_URL', default='')
+COREX_HUB_INGEST_TOKEN = env('COREX_HUB_INGEST_TOKEN', default='')
+
+# Email para las invitaciones (si no se configura, el link vuelve al Hub)
+EMAIL_HOST = env('EMAIL_HOST', default='')
+EMAIL_PORT = env.int('EMAIL_PORT', default=587)
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='FacturAR <no-responder@corexit.tech>')
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {'corex': {'handlers': ['console'], 'level': 'INFO'}},
+}
