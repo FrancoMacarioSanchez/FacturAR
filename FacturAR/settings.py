@@ -317,6 +317,8 @@ COREX_SERVICIO = 'facturar'
 COREX_VERSION = env('FACTURAR_VERSION', default='')
 # Mismo valor que "API token" del servicio FacturAR en el Hub
 COREX_AGENT_TOKEN = env('COREX_AGENT_TOKEN', default='')
+# Panel dev del Hub: permitir crear/editar/borrar filas de esta base (solo superusuarios del Hub). Apagado por defecto.
+COREX_DB_EDITABLE = os.environ.get("COREX_DB_EDITABLE", "0").strip().lower() in ("1", "true", "yes", "si", "sí")
 
 COREX_TENANT_FACTORY = 'tenant.corex.crear_tenant'
 COREX_ADMIN_FACTORY = 'tenant.corex.crear_admin'
